@@ -174,3 +174,6 @@ fun MainContainer(
 
 val LocalNavAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
+/**
+ * kynv1
+ */
