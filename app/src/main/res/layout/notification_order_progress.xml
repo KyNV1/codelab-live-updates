@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Copyright 2025 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+  in compliance with the License. You may obtain a copy of the License at
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software distributed under the License
+  is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+  or implied. See the License for the specific language governing permissions and limitations under
+  the License.
+  -->
+<!--
+  Expanded notification body with a segmented order progress bar. Mimics the Android 16
+  ProgressStyle for older Android versions. Each point slot has a plain marker and a tracker icon;
+  only one of the two is visible, toggled from code.
+  -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/order_title"
+        style="@style/TextAppearance.Compat.Notification.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2" />
+
+    <TextView
+        android:id="@+id/order_text"
+        style="@style/TextAppearance.Compat.Notification"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="3" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_segment_1"
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:scaleType="fitXY" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_point_1"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:src="@drawable/notif_point" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_tracker_1"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:visibility="gone" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_segment_2"
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:scaleType="fitXY" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_point_2"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:src="@drawable/notif_point" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_tracker_2"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:visibility="gone" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_segment_3"
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:scaleType="fitXY" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_point_3"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:src="@drawable/notif_point" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_tracker_3"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:visibility="gone" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_segment_4"
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:scaleType="fitXY" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_point_4"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:src="@drawable/notif_point" />
+
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/order_tracker_4"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

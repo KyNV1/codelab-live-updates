@@ -13,4 +13,9 @@
   -->
 <resources>
     <color name="shadow_5">#ff4b30ed</color>
+
+    <!-- Segmented order progress shown in notifications on Android 15 and below -->
+    <color name="notif_segment_done">#ff009688</color>
+    <color name="notif_segment_todo">#40808080</color>
+    <color name="notif_point">#ff9d75b1</color>
 </resources>

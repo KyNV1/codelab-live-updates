@@ -20,17 +20,24 @@ import android.app.Notification.ProgressStyle
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.NotificationManager.IMPORTANCE_DEFAULT
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.example.jetsnack.R
+import com.example.jetsnack.ui.MainActivity
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -40,6 +47,7 @@ object SnackbarNotificationManager {
     const val CHANNEL_ID = "live_updates_channel_id"
     private const val CHANNEL_NAME = "live_updates_channel_name"
     private const val NOTIFICATION_ID = 1234
+    private const val LARGE_ICON_SIZE_PX = 256
 
 
     fun initialize(context: Context, notifManager: NotificationManager) {
@@ -208,8 +216,93 @@ object SnackbarNotificationManager {
         abstract fun buildNotification(): Notification.Builder
     }
 
-    @RequiresApi(36)
+    /**
+     * Live Update (ProgressStyle) only exists on Android 16+. Older versions get a standard
+     * ongoing notification with a progress bar.
+     */
     fun start() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            startLiveUpdate()
+        } else {
+            startStandardNotification()
+        }
+    }
+
+    private class StandardStep(
+        val delay: Long,
+        val title: String,
+        val text: String,
+        val progress: Int,
+        @DrawableRes val trackerIcon: Int? = null,
+        val hasLargeIcon: Boolean = true,
+        val actions: List<String> = emptyList(),
+    )
+
+    private val standardSteps = listOf(
+        StandardStep(
+            0, "You order is being placed", "Confirming with bakery...", 0,
+            hasLargeIcon = false
+        ),
+        StandardStep(7000, "Your order is being prepared", "Next step will be delivery", 25),
+        StandardStep(
+            13000, "Your order is on its way", "Enroute to destination", 50,
+            trackerIcon = R.drawable.shopping_bag
+        ),
+        StandardStep(
+            18000,
+            "Your order is arriving and has been dropped off",
+            "Enjoy & don't forget to refrigerate any perishable items.",
+            75,
+            trackerIcon = R.drawable.delivery_truck,
+            actions = listOf("Got it", "Tip")
+        ),
+        StandardStep(
+            21000,
+            "Your order is complete.",
+            "Thank you for using JetSnack for your snacking needs.",
+            100,
+            trackerIcon = R.drawable.check_circle,
+            actions = listOf("Rate delivery")
+        ),
+    )
+
+    private fun startStandardNotification() {
+        val handler = Handler(Looper.getMainLooper())
+        val openApp = PendingIntent.getActivity(
+            appContext,
+            0,
+            Intent(appContext, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE
+        )
+        val largeIcon = BitmapFactory.decodeResource(appContext.resources, R.drawable.cupcake)
+            ?.let { Bitmap.createScaledBitmap(it, LARGE_ICON_SIZE_PX, LARGE_ICON_SIZE_PX, true) }
+
+        standardSteps.forEachIndexed { index, step ->
+            val builder = NotificationCompat.Builder(appContext, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setOngoing(true)
+                .setContentIntent(openApp)
+                .setContentTitle(step.title)
+                .setContentText(step.text)
+                // Collapsed view: plain progress bar. First step has no known progress yet.
+                .setProgress(100, step.progress, index == 0)
+                // Expanded view: segmented bar similar to the Android 16 ProgressStyle.
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setCustomBigContentView(
+                    buildLegacyOrderProgressView(
+                        appContext, step.title, step.text, step.progress, step.trackerIcon
+                    )
+                )
+            if (step.hasLargeIcon) builder.setLargeIcon(largeIcon)
+            step.actions.forEach { builder.addAction(0, it, openApp) }
+
+            val notif = builder.build()
+            handler.postDelayed({ notificationManager.notify(NOTIFICATION_ID, notif) }, step.delay)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    private fun startLiveUpdate() {
         for (state in OrderState.entries) {
             val notif = state.buildNotification().build()
             Handler(Looper.getMainLooper()).postDelayed({

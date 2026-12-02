@@ -16,8 +16,6 @@
 
 package com.example.jetsnack.model
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import com.example.jetsnack.R
 import com.example.jetsnack.ui.home.notification.SnackbarNotificationManager
@@ -52,7 +50,6 @@ object SnackbarManager {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     fun checkoutSnacks() {
         showMessage(R.string.order_placed)
         SnackbarNotificationManager.start()
