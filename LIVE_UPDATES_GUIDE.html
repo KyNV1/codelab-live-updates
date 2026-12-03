@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android Live Updates — Jetsnack Codelab Guide</title>
+<style>
+  :root {
+    --bg: #0d1117; --bg-alt: #161b22; --bg-card: #1c2128; --border: #30363d;
+    --text: #e6edf3; --text-dim: #8b949e; --accent: #58a6ff;
+    --accent2: #86f7fa; --point: #ecb7ff; --green: #3fb950;
+    --yellow: #d29922; --red: #f85149; --purple: #bc8cff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7; padding-bottom: 80px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  header.hero {
+    background: linear-gradient(135deg, #1a1f3a 0%, #0d1117 60%);
+    border-bottom: 1px solid var(--border); padding: 60px 0 50px; margin-bottom: 40px;
+  }
+  header.hero h1 {
+    font-size: 2.4rem; font-weight: 700; line-height: 1.25; margin-bottom: 12px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--point));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header.hero .sub { color: var(--text-dim); font-size: 1.05rem; margin-bottom: 24px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: .78rem;
+    font-weight: 600; border: 1px solid var(--border); background: var(--bg-alt); color: var(--accent);
+  }
+  .badge.green { color: var(--green); border-color: #238636; }
+  .badge.yellow { color: var(--yellow); border-color: #9e6a03; }
+  .badge.red { color: var(--red); border-color: #8b2d31; }
+  .badge.purple { color: var(--purple); border-color: #6e40c9; }
+  nav.toc {
+    background: var(--bg-alt); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px 28px; margin-bottom: 48px;
+  }
+  nav.toc h2 {
+    font-size: 1rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-dim); margin-bottom: 16px; font-weight: 600;
+  }
+  nav.toc ol { list-style: none; counter-reset: toc; }
+  nav.toc li { counter-increment: toc; margin-bottom: 6px; }
+  nav.toc li::before {
+    content: counter(toc) "."; color: var(--accent); font-weight: 700;
+    margin-right: 10px; font-variant-numeric: tabular-nums;
+  }
+  nav.toc a { color: var(--text); text-decoration: none; transition: color .15s; }
+  nav.toc a:hover { color: var(--accent); }
+  section { margin-bottom: 64px; scroll-margin-top: 20px; }
+  section > h2 {
+    font-size: 1.75rem; font-weight: 700; padding-bottom: 10px;
+    border-bottom: 2px solid var(--border); margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  section > h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent), #1f6feb);
+    color: #fff; font-size: 1rem; font-weight: 700;
+  }
+  h3 { font-size: 1.2rem; font-weight: 650; margin: 28px 0 12px; color: var(--accent); }
+  h4 { font-size: 1.02rem; margin: 20px 0 8px; color: var(--purple); font-weight: 600; }
+  p { margin-bottom: 14px; }
+  ul, ol { margin: 0 0 16px 24px; }
+  li { margin-bottom: 7px; }
+  a { color: var(--accent); }
+  strong { color: #fff; font-weight: 650; }
+  em { color: var(--point); font-style: normal; }
+  code {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .86em;
+    background: rgba(110,118,129,.22); padding: 2px 6px; border-radius: 5px; color: var(--accent2);
+  }
+  pre {
+    background: #010409; border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px; overflow-x: auto; margin-bottom: 18px; font-size: .85rem; line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: #c9d1d9; font-size: 1em; }
+  .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; }
+  .com { color: #8b949e; font-style: italic; } .num-c { color: #79c0ff; }
+  .ann { color: #ffa657; }
+  .tbl-wrap { overflow-x: auto; margin-bottom: 20px; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; background: var(--bg-alt); }
+  th {
+    background: #21262d; padding: 11px 14px; text-align: left; font-weight: 650;
+    color: var(--accent); border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid #21262d; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #1c2128; }
+  td.ok { color: var(--green); font-weight: 600; }
+  td.no { color: var(--red); font-weight: 600; }
+  .callout {
+    border-left: 4px solid var(--accent); background: rgba(88,166,255,.08);
+    padding: 14px 18px; border-radius: 0 8px 8px 0; margin-bottom: 18px;
+  }
+  .callout.warn { border-left-color: var(--yellow); background: rgba(210,153,34,.1); }
+  .callout.danger { border-left-color: var(--red); background: rgba(248,81,73,.1); }
+  .callout.ok { border-left-color: var(--green); background: rgba(63,185,80,.1); }
+  .callout .title { font-weight: 700; margin-bottom: 6px; display: block; }
+  .callout.warn .title { color: var(--yellow); }
+  .callout.danger .title { color: var(--red); }
+  .callout.ok .title { color: var(--green); }
+  .callout p:last-child { margin-bottom: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 16px; margin-bottom: 22px; }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .card .k { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin-bottom: 6px; }
+  .card .v { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .card .d { font-size: .85rem; color: var(--text-dim); margin-top: 4px; }
+  .flow { margin: 24px 0 28px; }
+  .flow-box {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 18px;
+  }
+  .flow-box .step-no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--accent);
+    color: #0d1117; font-size: .75rem; font-weight: 800; margin-right: 8px;
+  }
+  .flow-box .fname {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    color: var(--accent2); font-weight: 600; font-size: .9rem;
+  }
+  .flow-box .fdesc { font-size: .85rem; color: var(--text-dim); margin-top: 4px; }
+  .flow-box.hl { border-color: var(--purple); background: rgba(188,140,255,.09); }
+  .flow-box.sys { border-color: var(--green); background: rgba(63,185,80,.08); }
+  .flow-arrow { text-align: center; color: var(--text-dim); font-size: 1.3rem; padding: 6px 0; }
+  .bar-demo {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 22px; margin-bottom: 20px;
+  }
+  .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .bar-label {
+    width: 145px; flex-shrink: 0; font-size: .75rem; color: var(--text-dim);
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  }
+  .seg-track { display: flex; gap: 6px; flex: 1; align-items: center; }
+  .seg { flex: 1; height: 8px; border-radius: 4px; background: rgba(128,128,128,.25); }
+  .seg.done { background: #009688; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #9d75b1; flex-shrink: 0; }
+  .tracker { font-size: 1.1rem; line-height: 1; flex-shrink: 0; }
+  .bar-note { font-size: .76rem; color: var(--text-dim); text-align: center; margin-top: 6px; }
+  .timeline-wrap {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 26px 22px 18px; margin-bottom: 22px; overflow-x: auto;
+  }
+  .timeline { position: relative; min-width: 700px; padding-top: 8px; }
+  .tl-line {
+    position: absolute; left: 0; right: 0; top: 46px; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--green));
+  }
+  .tl-items { display: flex; position: relative; }
+  .tl-item { flex: 1; text-align: center; position: relative; }
+  .tl-item .tl-time {
+    font-size: .76rem; font-weight: 700; color: var(--accent);
+    font-family: "SF Mono", ui-monospace, Menlo, monospace; margin-bottom: 22px;
+  }
+  .tl-item .tl-dot {
+    width: 15px; height: 15px; border-radius: 50%; background: var(--bg);
+    border: 3px solid var(--accent); margin: 0 auto 12px; position: relative; z-index: 2;
+  }
+  .tl-item.done .tl-dot { border-color: var(--green); background: var(--green); }
+  .tl-item .tl-name {
+    font-size: .74rem; font-weight: 650; font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    margin-bottom: 4px;
+  }
+  .tl-item .tl-pct { font-size: .78rem; font-weight: 700; color: var(--point); }
+  .fileref {
+    display: inline-block; font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: .78rem; background: rgba(88,166,255,.12); border: 1px solid rgba(88,166,255,.3);
+    color: var(--accent); padding: 2px 8px; border-radius: 5px; margin: 2px;
+  }
+  footer {
+    margin-top: 60px; padding-top: 28px; border-top: 1px solid var(--border);
+    text-align: center; color: var(--text-dim); font-size: .85rem;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <h1>Android Live Updates<br>Jetsnack Codelab — Tài liệu đầy đủ</h1>
+    <p class="sub">
+      Tổng hợp toàn bộ kiến thức về <strong>Notification.ProgressStyle</strong> (Android 16 / API 36),
+      cơ chế fallback cho Android 15 trở xuống, luồng hoạt động và các vấn đề phát hiện trong code.
+    </p>
+    <div class="badges">
+      <span class="badge">Kotlin 2.1.10</span>
+      <span class="badge">AGP 8.8.1</span>
+      <span class="badge">compileSdk 36</span>
+      <span class="badge">minSdk 26</span>
+      <span class="badge green">Jetpack Compose</span>
+      <span class="badge purple">ProgressStyle · API 36</span>
+      <span class="badge yellow">branch: feature/legacy-segmented-notification</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+<nav class="toc">
+  <h2>Mục lục</h2>
+  <ol>
+    <li><a href="#overview">Tổng quan project &amp; kiến trúc</a></li>
+    <li><a href="#api36">ProgressStyle chỉ có trên Android 16 — bằng chứng</a></li>
+    <li><a href="#flow">Luồng hoạt động tổng thể (từ Checkout đến notification)</a></li>
+    <li><a href="#timeline">Timeline tiến trình 21 giây</a></li>
+    <li><a href="#a16">Nhánh Android 16 — ProgressStyle</a></li>
+    <li><a href="#a15">Nhánh Android 15 trở xuống — RemoteViews fallback</a></li>
+    <li><a href="#files">Danh sách file liên quan Live Updates</a></li>
+    <li><a href="#lockscreen">Lock screen &amp; visibility</a></li>
+    <li><a href="#issues">Các vấn đề phát hiện trong code</a></li>
+  </ol>
+</nav>
+
+<section id="overview">
+  <h2><span class="num">1</span> Tổng quan project &amp; kiến trúc</h2>
+
+  <p>Đây là <strong>Jetsnack</strong> — sample app đặt đồ ăn vặt viết bằng Jetpack Compose, được fork và mở rộng
+  thành codelab minh hoạ tính năng <strong>Notifications Live Updates / ProgressStyle</strong> của Android 16.</p>
+
+  <div class="cards">
+    <div class="card"><div class="k">Module</div><div class="v">:app</div><div class="d">Chỉ 1 module duy nhất</div></div>
+    <div class="card"><div class="k">compileSdk</div><div class="v">36</div><div class="d">Bắt buộc để dùng ProgressStyle</div></div>
+    <div class="card"><div class="k">minSdk</div><div class="v">26</div><div class="d">Android 8.0 Oreo</div></div>
+    <div class="card"><div class="k">targetSdk</div><div class="v">33</div><div class="d">⚠ Thấp hơn compileSdk khá xa</div></div>
+  </div>
+
+  <h3>Cấu trúc source chính</h3>
+  <pre><code>com.example.jetsnack/
+├── model/
+│   ├── Snack.kt, SnackCollection.kt      <span class="com">// dữ liệu tĩnh + fake repo</span>
+│   └── <strong>SnackbarManager.kt</strong>               <span class="com">// hàng đợi snackbar + gọi checkout</span>
+├── ui/
+│   ├── MainActivity.kt                   <span class="com">// entry point, đích của PendingIntent</span>
+│   ├── home/
+│   │   ├── cart/
+│   │   │   ├── Cart.kt                   <span class="com">// CheckoutBar + xin quyền notification</span>
+│   │   │   └── <strong>CartViewModel.kt</strong>           <span class="com">// điểm khởi động checkout</span>
+│   │   └── notification/
+│   │       ├── <strong>SnackbarNotificationManager.kt</strong> <span class="com">// ⭐ LÕI Live Update</span>
+│   │       └── <strong>LegacyOrderProgressView.kt</strong>    <span class="com">// ⭐ Fallback RemoteViews</span>
+│   └── components/Scaffold.kt            <span class="com">// tiêu thụ SnackbarManager</span>
+└── widget/RecentOrdersWidget.kt          <span class="com">// Glance widget (không liên quan)</span></code></pre>
+
+  <h3>Kiến trúc MVVM của luồng đặt hàng</h3>
+  <div class="flow">
+    <div class="flow-box">
+      <span class="step-no">1</span><span class="fname">Cart.kt · CheckoutBar</span>
+      <div class="fdesc">Composable chứa nút "Checkout". Khởi tạo NotificationManager và gọi <code>SnackbarNotificationManager.initialize()</code></div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">
+      <span class="step-no">2</span><span class="fname">CartViewModel.checkoutSnacks()</span>
+      <div class="fdesc">ViewModel tiếp nhận sự kiện người dùng, gọi xuống tầng model</div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">
+      <span class="step-no">3</span><span class="fname">SnackbarManager.checkoutSnacks()</span>
+      <div class="fdesc">Hiện snackbar trong app + gọi <code>SnackbarNotificationManager.start()</code></div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box hl">
+      <span class="step-no">4</span><span class="fname">SnackbarNotificationManager.start()</span>
+      <div class="fdesc"><strong>Điểm rẽ nhánh:</strong> <code>SDK_INT &gt;= 36</code> ? ProgressStyle : RemoteViews fallback</div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box sys">
+      <span class="step-no">5</span><span class="fname">NotificationManager.notify(1234, ...)</span>
+      <div class="fdesc"><strong>SystemUI</strong> nhận notification và tự quyết định vẽ ở đâu (status bar / lock screen / shade)</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="title">💡 Điểm dễ nhầm</span>
+    <p><code>CartViewModel</code> <strong>không</strong> tự dựng notification. Nó chỉ gọi
+    <code>SnackbarManager.checkoutSnacks()</code>, rồi <code>SnackbarManager</code> mới gọi tiếp
+    <code>SnackbarNotificationManager.start()</code>. Việc dựng notification hoàn toàn nằm ở tầng notification.</p>
+  </div>
+</section>
+
+<section id="api36">
+  <h2><span class="num">2</span> ProgressStyle chỉ có trên Android 16 — bằng chứng</h2>
+
+  <p>Câu hỏi: <em>"ProgressStyle chỉ trên Android 16 mới có nhỉ?"</em> — <strong>Đúng.</strong>
+  Dưới đây là bằng chứng kiểm chứng trực tiếp trên SDK trong máy.</p>
+
+  <h3>2.1 · File api-versions.xml của SDK</h3>
+  <p>File <code>$ANDROID_HOME/platforms/android-36/data/api-versions.xml</code> ghi rõ:</p>
+  <pre><code>&lt;class name=<span class="str">"android/app/Notification$ProgressStyle"</span>         since=<span class="num-c">"36"</span> /&gt;
+&lt;class name=<span class="str">"android/app/Notification$ProgressStyle$Point"</span>   since=<span class="num-c">"36"</span> /&gt;
+&lt;class name=<span class="str">"android/app/Notification$ProgressStyle$Segment"</span> since=<span class="num-c">"36"</span> /&gt;</code></pre>
+
+  <h3>2.2 · So sánh class có trong từng android.jar</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>SDK Platform</th><th>Android</th><th>Có ProgressStyle?</th></tr></thead>
+      <tbody>
+        <tr><td><code>android-35</code></td><td>Android 15</td><td class="no">❌ 0 class</td></tr>
+        <tr><td><code>android-36</code></td><td>Android 16</td><td class="ok">✅ 3 class</td></tr>
+        <tr><td><code>android-36.1</code></td><td>Android 16 QPR</td><td class="ok">✅ 3 class</td></tr>
+        <tr><td><code>android-37.0</code></td><td>Android 17</td><td class="ok">✅ 3 class</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.3 · Hằng số version code trong Build.VERSION_CODES</h3>
+  <pre><code><span class="kw">public static final int</span> VANILLA_ICE_CREAM = <span class="num-c">35</span>;   <span class="com">// Android 15</span>
+<span class="kw">public static final int</span> BAKLAVA           = <span class="num-c">36</span>;   <span class="com">// Android 16  ← ProgressStyle từ đây</span></code></pre>
+
+  <h3>2.4 · Toàn bộ "bộ ba" API Live Update đều là API 36</h3>
+  <p>Không chỉ <code>ProgressStyle</code>. So sánh bằng <code>javap</code> trên cả 2 jar:</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>API</th><th>Có trong API 35?</th><th>Có trong API 36?</th></tr></thead>
+      <tbody>
+        <tr><td><code>Notification.ProgressStyle</code> (+ Point, Segment)</td><td class="no">❌</td><td class="ok">✅</td></tr>
+        <tr><td><code>Notification.Builder.setShortCriticalText()</code></td><td class="no">❌</td><td class="ok">✅</td></tr>
+        <tr><td><code>Notification.hasPromotableCharacteristics()</code></td><td class="no">❌</td><td class="ok">✅</td></tr>
+        <tr><td><code>NotificationManager.canPostPromotedNotifications()</code></td><td class="no">❌</td><td class="ok">✅</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.5 · AndroidX KHÔNG backport</h3>
+  <p>Giải nén <code>androidx.core:core:1.15.0</code> (bản project đang dùng), grep cả
+  <code>classes.jar</code> lẫn <code>sources.jar</code> với từ khoá <code>ProgressStyle|promot</code>
+  → <strong>không có kết quả nào</strong>.</p>
+
+  <div class="callout danger">
+    <span class="title">🚫 Hệ quả</span>
+    <p><code>NotificationCompat</code> hoàn toàn <strong>không</strong> có <code>ProgressStyle</code>.
+    Không thể "hạ cấp" bằng thư viện — Live Update là tính năng <strong>thuần hệ thống</strong>,
+    chỉ Android 16+ mới hiểu.</p>
+  </div>
+
+  <h3>2.6 · Cái gì chạy được trên máy nào</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>API</th><th>Android 15 (35)</th><th>Android 16 (36)</th></tr></thead>
+      <tbody>
+        <tr><td><code>NotificationChannel</code></td><td class="ok">✅</td><td class="ok">✅</td></tr>
+        <tr><td><code>NotificationCompat.setProgress()</code> (progress bar thường)</td><td class="ok">✅</td><td class="ok">✅</td></tr>
+        <tr><td><code>DecoratedCustomViewStyle</code> + <code>RemoteViews</code></td><td class="ok">✅</td><td class="ok">✅</td></tr>
+        <tr><td><code>Notification.ProgressStyle</code></td><td class="no">❌</td><td class="ok">✅</td></tr>
+        <tr><td>Chip trên status bar (promoted)</td><td class="no">❌</td><td class="ok">✅</td></tr>
+        <tr><td><code>setShortCriticalText()</code></td><td class="no">❌</td><td class="ok">✅</td></tr>
+        <tr><td>Segmented bar + tracker icon</td><td class="no">❌</td><td class="ok">✅</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="flow">
+  <h2><span class="num">3</span> Luồng hoạt động tổng thể</h2>
+
+  <h3>3.1 · Điểm rẽ nhánh duy nhất — start()</h3>
+  <pre><code><span class="kw">fun</span> <span class="fn">start</span>() {
+    <span class="kw">if</span> (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.BAKLAVA) {   <span class="com">// &gt;= 36</span>
+        <span class="fn">startLiveUpdate</span>()            <span class="com">// Android 16+  : ProgressStyle thật</span>
+    } <span class="kw">else</span> {
+        <span class="fn">startStandardNotification</span>()  <span class="com">// Android ≤ 15: RemoteViews tự vẽ</span>
+    }
+}</code></pre>
+  <p>Đây là <strong>cửa ngõ duy nhất</strong>. Mọi thứ phía sau hoàn toàn tách biệt — 2 nhánh
+  không dùng chung object nào (1 bên <code>Notification.Builder</code>, 1 bên <code>NotificationCompat.Builder</code>).</p>
+
+  <h3>3.2 · Sơ đồ luồng chi tiết</h3>
+  <div class="flow">
+    <div class="flow-box">
+      <span class="step-no">1</span><span class="fname">User bấm nút Checkout</span>
+      <div class="fdesc">Cart.kt · CheckoutBar</div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">
+      <span class="step-no">2</span><span class="fname">SnackbarNotificationManager.initialize(ctx, nm)</span>
+      <div class="fdesc">Tạo NotificationChannel <code>live_updates_channel_id</code> với IMPORTANCE_DEFAULT</div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">
+      <span class="step-no">3</span><span class="fname">CartViewModel.checkoutSnacks()</span>
+      <div class="fdesc">ViewModel nhận sự kiện → gọi tiếp xuống model</div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">
+      <span class="step-no">4</span><span class="fname">SnackbarManager.checkoutSnacks()</span>
+      <div class="fdesc"><code>showMessage(order_placed)</code> + <code>SnackbarNotificationManager.start()</code></div>
+    </div>
+    <div class="flow-arrow">↓ <strong style="color:var(--purple)">RẼ NHÁNH THEO API LEVEL</strong></div>
+    <div class="flow-box hl">
+      <span class="step-no">5a</span><span class="fname">SDK ≥ 36 → startLiveUpdate()</span>
+      <div class="fdesc">Duyệt <code>OrderState.entries</code> (enum 5 trạng thái) → dựng <code>Notification</code> với <code>ProgressStyle</code></div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">
+      <span class="step-no">5b</span><span class="fname">SDK &lt; 36 → startStandardNotification()</span>
+      <div class="fdesc">Duyệt <code>standardSteps</code> (list 5 phần tử) → dựng <code>NotificationCompat</code> với <code>RemoteViews</code></div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">
+      <span class="step-no">6</span><span class="fname">Handler(Looper.getMainLooper()).postDelayed { }</span>
+      <div class="fdesc">Đăng ký 5 Runnable vào MessageQueue với delay 0 / 7 / 13 / 18 / 21 giây</div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">
+      <span class="step-no">7</span><span class="fname">NotificationManager.notify(1234, notif)</span>
+      <div class="fdesc">Cùng 1 id → <strong>ghi đè</strong> notification cũ, user thấy 1 notification tự cập nhật</div>
+    </div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box sys">
+      <span class="step-no">8</span><span class="fname">SystemUI render</span>
+      <div class="fdesc">Vẽ ở status bar chip / lock screen / notification shade — <strong>app không điều khiển</strong></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="title">🔑 Ghi nhớ: cơ chế postDelayed</span>
+    <p>Điểm quan trọng nhất mà nhiều người hiểu sai: <strong>không phải</strong> bước 1 chạy xong mới schedule bước 2.
+    Vòng lặp <code>for</code> chạy <strong>ngay lập tức</strong> và đăng ký <strong>cả 5</strong> Runnable cùng lúc vào
+    <code>MessageQueue</code>. <code>postDelayed</code> <strong>không block</strong> thread — hàm <code>start()</code>
+    return ngay, UI không bị treo.</p>
+  </div>
+</section>
+
+<section id="timeline">
+  <h2><span class="num">4</span> Timeline tiến trình 21 giây</h2>
+
+  <div class="timeline-wrap">
+    <div class="timeline">
+      <div class="tl-line"></div>
+      <div class="tl-items">
+        <div class="tl-item"><div class="tl-time">t = 0s</div><div class="tl-dot"></div>
+          <div class="tl-name">INITIALIZING</div><div class="tl-pct">indeterminate</div></div>
+        <div class="tl-item"><div class="tl-time">t = 7s</div><div class="tl-dot"></div>
+          <div class="tl-name">PREPARATION</div><div class="tl-pct">25%</div></div>
+        <div class="tl-item"><div class="tl-time">t = 13s</div><div class="tl-dot"></div>
+          <div class="tl-name">ENROUTE</div><div class="tl-pct">50% 🛍</div></div>
+        <div class="tl-item"><div class="tl-time">t = 18s</div><div class="tl-dot"></div>
+          <div class="tl-name">ARRIVING</div><div class="tl-pct">75% 🚚</div></div>
+        <div class="tl-item done"><div class="tl-time">t = 21s</div><div class="tl-dot"></div>
+          <div class="tl-name">COMPLETE</div><div class="tl-pct">100% ✅</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>4.1 · Bảng mốc thời gian chi tiết</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Mốc</th><th>Delay (ms)</th><th>Khoảng cách</th><th>Trạng thái</th><th>Progress</th><th>Tracker icon</th></tr></thead>
+      <tbody>
+        <tr><td><strong>t = 0s</strong></td><td><code>0</code></td><td>—</td><td><code>INITIALIZING</code></td><td><em>indeterminate</em></td><td>—</td></tr>
+        <tr><td><strong>t = 7s</strong></td><td><code>7000</code></td><td>7s</td><td><code>FOOD_PREPARATION</code></td><td>25%</td><td>—</td></tr>
+        <tr><td><strong>t = 13s</strong></td><td><code>13000</code></td><td>6s</td><td><code>FOOD_ENROUTE</code></td><td>50%</td><td>🛍 <code>shopping_bag</code></td></tr>
+        <tr><td><strong>t = 18s</strong></td><td><code>18000</code></td><td>5s</td><td><code>FOOD_ARRIVING</code></td><td>75%</td><td>🚚 <code>delivery_truck</code></td></tr>
+        <tr><td><strong>t = 21s</strong></td><td><code>21000</code></td><td>3s</td><td><code>ORDER_COMPLETE</code></td><td>100%</td><td>✅ <code>check_circle</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.2 · Tại sao khoảng cách không đều? (7 → 6 → 5 → 3)</h3>
+  <p>Đây là <strong>dụng ý thiết kế</strong>, không phải lỗi — mô phỏng vòng đời giao hàng thật:</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Giai đoạn</th><th>Thời gian</th><th>Lý do</th></tr></thead>
+      <tbody>
+        <tr><td>Đặt đơn → Bếp nhận</td><td><strong>7s</strong> (lâu nhất)</td><td>Cửa hàng xác nhận đơn — chờ lâu nhất</td></tr>
+        <tr><td>Bếp chuẩn bị → Shipper lấy</td><td><strong>6s</strong></td><td>Nấu / lấy hàng mất thời gian</td></tr>
+        <tr><td>Đang giao</td><td><strong>5s</strong></td><td>Thời gian di chuyển</td></tr>
+        <tr><td>Sắp tới → Hoàn tất</td><td><strong>3s</strong> (ngắn nhất)</td><td>Chỉ còn vài bước cuối</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Nhịp <strong>nhanh dần về cuối</strong> tạo cảm giác "sắp xong rồi" — giống trải nghiệm giao hàng thật.</p>
+
+  <h3>4.3 · Đồng bộ 2 nhánh</h3>
+  <p>Bảng <code>standardSteps</code> (A15) và <code>OrderState</code> (A16) có <strong>delay giống hệt nhau</strong>:</p>
+  <pre><code>OrderState.INITIALIZING(0)          ⇔  StandardStep(0, ...)
+OrderState.FOOD_PREPARATION(7000)   ⇔  StandardStep(7000, ...)
+OrderState.FOOD_ENROUTE(13000)      ⇔  StandardStep(13000, ...)
+OrderState.FOOD_ARRIVING(18000)     ⇔  StandardStep(18000, ...)
+OrderState.ORDER_COMPLETE(21000)    ⇔  StandardStep(21000, ...)</code></pre>
+  <p>➡ Dù chạy trên Android 16 hay 15, <strong>nhịp tiến trình giống hệt nhau</strong>. Chỉ khác cách vẽ.</p>
+
+  <h3>4.4 · Cơ chế ghi đè — 1 notification duy nhất</h3>
+  <pre><code><span class="kw">private const val</span> NOTIFICATION_ID = <span class="num-c">1234</span>   <span class="com">// ← DÙNG CHUNG cho cả 5 bước</span>
+
+notify(<span class="num-c">1234</span>, notif#0)  → tạo mới
+notify(<span class="num-c">1234</span>, notif#1)  → GHI ĐÈ #0
+notify(<span class="num-c">1234</span>, notif#2)  → GHI ĐÈ #1
+notify(<span class="num-c">1234</span>, notif#3)  → GHI ĐÈ #2
+notify(<span class="num-c">1234</span>, notif#4)  → GHI ĐÈ #3</code></pre>
+  <p><strong>Kết quả:</strong> user chỉ thấy <strong>1 notification</strong> duy nhất tự cập nhật.
+  Nếu dùng 5 id khác nhau → user sẽ thấy <strong>5 notification rác</strong>.</p>
+</section>
+
+<section id="a16">
+  <h2><span class="num">5</span> Nhánh Android 16 — ProgressStyle</h2>
+
+  <p>File: <span class="fileref">SnackbarNotificationManager.kt</span> · method <code>startLiveUpdate()</code></p>
+
+  <h3>5.1 · Ba thành phần của ProgressStyle</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="k">Point (điểm mốc)</div>
+      <div class="v" style="color:var(--point)">25 / 50 / 75 / 100</div>
+      <div class="d">Chấm tròn đánh dấu mốc — màu hồng nhạt <code>Color(236,183,255)</code></div>
+    </div>
+    <div class="card">
+      <div class="k">Segment (khúc)</div>
+      <div class="v" style="color:var(--accent2)">4 × 25%</div>
+      <div class="d">Chia thanh thành 4 đoạn rời — màu cyan <code>Color(134,247,250)</code></div>
+    </div>
+    <div class="card">
+      <div class="k">Tracker icon</div>
+      <div class="v">🛍 🚚 ✅</div>
+      <div class="d">Icon chạy dọc thanh tiến trình — <code>setProgressTrackerIcon()</code></div>
+    </div>
+  </div>
+
+  <h3>5.2 · Cấu hình mặc định + tinh chỉnh theo trạng thái</h3>
+  <pre><code><span class="ann">@RequiresApi</span>(Build.VERSION_CODES.BAKLAVA)
+<span class="kw">fun</span> <span class="fn">buildBaseProgressStyle</span>(orderState: OrderState): ProgressStyle {
+    <span class="kw">val</span> pointColor = Color(<span class="num-c">236</span>,<span class="num-c">183</span>,<span class="num-c">255</span>,<span class="num-c">1</span>).toArgb()      <span class="com">// hồng nhạt</span>
+    <span class="kw">val</span> segmentColor = Color(<span class="num-c">134</span>,<span class="num-c">247</span>,<span class="num-c">250</span>,<span class="num-c">1</span>).toArgb()  <span class="com">// xanh cyan</span>
+
+    <span class="kw">var</span> progressStyle = ProgressStyle()
+        .<span class="fn">setProgressPoints</span>(listOf(                          <span class="com">// 4 điểm mốc</span>
+            ProgressStyle.Point(<span class="num-c">25</span>).setColor(pointColor),
+            ProgressStyle.Point(<span class="num-c">50</span>).setColor(pointColor),
+            ProgressStyle.Point(<span class="num-c">75</span>).setColor(pointColor),
+            ProgressStyle.Point(<span class="num-c">100</span>).setColor(pointColor)
+        ))
+        .<span class="fn">setProgressSegments</span>(listOf(                        <span class="com">// 4 khúc × 25%</span>
+            ProgressStyle.Segment(<span class="num-c">25</span>).setColor(segmentColor),
+            ProgressStyle.Segment(<span class="num-c">25</span>).setColor(segmentColor),
+            ProgressStyle.Segment(<span class="num-c">25</span>).setColor(segmentColor),
+            ProgressStyle.Segment(<span class="num-c">25</span>).setColor(segmentColor)
+        ))
+
+    <span class="kw">when</span> (orderState) {                                 <span class="com">// càng về sau càng nhiều Point</span>
+        INITIALIZING -> {}       <span class="com">// 4 điểm (mặc định)</span>
+        FOOD_PREPARATION -> {}   <span class="com">// 4 điểm</span>
+        FOOD_ENROUTE -> progressStyle.setProgressPoints(listOf(Point(<span class="num-c">25</span>)))
+        FOOD_ARRIVING -> progressStyle.setProgressPoints(listOf(Point(<span class="num-c">25</span>), Point(<span class="num-c">50</span>)))
+        ORDER_COMPLETE -> progressStyle.setProgressPoints(listOf(Point(<span class="num-c">25</span>), Point(<span class="num-c">50</span>), Point(<span class="num-c">75</span>)))
+    }
+    <span class="kw">return</span> progressStyle
+}</code></pre>
+
+  <h3>5.3 · Áp dụng style cho từng trạng thái</h3>
+  <pre><code><span class="com">// Bước 0 — chưa biết tiến độ</span>
+.setStyle(<span class="fn">buildBaseProgressStyle</span>(INITIALIZING).setProgressIndeterminate(<span class="kw">true</span>))
+
+<span class="com">// Bước 2 — 50% + icon túi chạy</span>
+.setStyle(<span class="fn">buildBaseProgressStyle</span>(FOOD_ENROUTE)
+    .setProgressTrackerIcon(IconCompat.createWithResource(appContext, R.drawable.shopping_bag).toIcon(appContext))
+    .setProgress(<span class="num-c">50</span>)
+)
+
+<span class="com">// Bước 4 — 100% + dấu tick</span>
+.setStyle(<span class="fn">buildBaseProgressStyle</span>(ORDER_COMPLETE)
+    .setProgressTrackerIcon(IconCompat.createWithResource(appContext, R.drawable.check_circle).toIcon(appContext))
+    .setProgress(<span class="num-c">100</span>)
+)
+.setShortCriticalText(<span class="str">"Arrived"</span>)   <span class="com">// chip trên status bar</span></code></pre>
+
+  <h3>5.4 · Các yếu tố giúp được "promote" (buildBaseNotification)</h3>
+  <pre><code><span class="kw">val</span> promotedExtras = Bundle()
+promotedExtras.putBoolean(<span class="str">"android.requestPromotedOngoing"</span>, <span class="kw">true</span>)   <span class="com">// ← CỜ XIN PROMOTE</span>
+
+<span class="kw">val</span> notificationBuilder = Notification.Builder(appContext, CHANNEL_ID)
+    .setSmallIcon(R.drawable.ic_notification)              <span class="com">// bắt buộc, thiếu là mất notif</span>
+    .setOngoing(<span class="kw">true</span>)                                     <span class="com">// điều kiện promote</span>
+    .setVisibility(Notification.VISIBILITY_PUBLIC)          <span class="com">// hiện đầy đủ trên lock screen</span>
+    .addExtras(promotedExtras)</code></pre>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Yếu tố</th><th>Vai trò</th></tr></thead>
+      <tbody>
+        <tr><td><code>setSmallIcon()</code></td><td><strong>Bắt buộc</strong> — thiếu là notification bị vứt bỏ</td></tr>
+        <tr><td><code>setOngoing(true)</code></td><td>Notification "đang diễn ra", không vuốt bỏ được → điều kiện promote</td></tr>
+        <tr><td>extras <code>android.requestPromotedOngoing</code></td><td><strong>Cờ xin</strong> hệ thống promote lên status bar chip</td></tr>
+        <tr><td><code>setShortCriticalText()</code></td><td>Chuỗi ngắn hiện trên chip: "Placing" / "Prepping" / "Arrived"</td></tr>
+        <tr><td><code>setVisibility(VISIBILITY_PUBLIC)</code></td><td>Hiện đầy đủ nội dung trên lock screen</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.5 · Debug: kiểm tra có promote được không</h3>
+  <pre><code>Logger.getLogger(<span class="str">"canPostPromotedNotifications"</span>).log(Level.INFO,
+    notificationManager.canPostPromotedNotifications().toString())
+
+Logger.getLogger(<span class="str">"hasPromotableCharacteristics"</span>).log(Level.INFO,
+    notif.hasPromotableCharacteristics().toString())</code></pre>
+  <div class="callout warn">
+    <span class="title">⚠ Hai hàm này chỉ có trên API 36</span>
+    <p><code>canPostPromotedNotifications()</code> trả về app có <strong>được phép</strong> promote không
+    (phụ thuộc quyền + cài đặt người dùng). <code>hasPromotableCharacteristics()</code> trả về notification
+    vừa dựng <strong>có đủ tiêu chí</strong> promote không. Nếu cả 2 trả <code>false</code> → thử nâng
+    <code>targetSdk</code> lên 36.</p>
+  </div>
+</section>
+
+<section id="a15">
+  <h2><span class="num">6</span> Nhánh Android 15 trở xuống — RemoteViews fallback</h2>
+
+  <p>Vì <code>OrderState</code> bị ràng buộc <code>@RequiresApi(BAKLAVA)</code>, không thể tái sử dụng cho máy cũ.
+  Phải có bộ dữ liệu song song <code>StandardStep</code>.</p>
+
+  <h3>6.1 · Data class StandardStep</h3>
+  <pre><code><span class="kw">private class</span> StandardStep(
+    <span class="kw">val</span> delay: Long,
+    <span class="kw">val</span> title: String,
+    <span class="kw">val</span> text: String,
+    <span class="kw">val</span> progress: Int,
+    <span class="ann">@DrawableRes</span> <span class="kw">val</span> trackerIcon: Int? = <span class="kw">null</span>,
+    <span class="kw">val</span> hasLargeIcon: Boolean = <span class="kw">true</span>,
+    <span class="kw">val</span> actions: List&lt;String&gt; = emptyList(),
+)</code></pre>
+
+  <h3>6.2 · Đối chiếu 1-1 với OrderState</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>OrderState (A16)</th><th>StandardStep (≤A15)</th><th>delay</th><th>progress</th><th>tracker</th><th>actions</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td><code>INITIALIZING</code></td><td>"You order is being placed"</td><td>0</td><td>0 <em>(indeterminate)</em></td><td>—</td><td>—</td></tr>
+        <tr><td>1</td><td><code>FOOD_PREPARATION</code></td><td>"Your order is being prepared"</td><td>7000</td><td>25</td><td>—</td><td>—</td></tr>
+        <tr><td>2</td><td><code>FOOD_ENROUTE</code></td><td>"Your order is on its way"</td><td>13000</td><td>50</td><td>🛍 shopping_bag</td><td>—</td></tr>
+        <tr><td>3</td><td><code>FOOD_ARRIVING</code></td><td>"Your order is arriving..."</td><td>18000</td><td>75</td><td>🚚 delivery_truck</td><td>"Got it", "Tip"</td></tr>
+        <tr><td>4</td><td><code>ORDER_COMPLETE</code></td><td>"Your order is complete."</td><td>21000</td><td>100</td><td>✅ check_circle</td><td>"Rate delivery"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>6.3 · Hai view khác nhau cho 2 chế độ hiển thị</h3>
+  <pre><code><span class="kw">private fun</span> <span class="fn">startStandardNotification</span>() {
+    <span class="kw">val</span> handler = Handler(Looper.getMainLooper())
+    <span class="kw">val</span> openApp = PendingIntent.getActivity(
+        appContext, <span class="num-c">0</span>, Intent(appContext, MainActivity::class.java),
+        PendingIntent.FLAG_IMMUTABLE
+    )
+    <span class="com">// Ảnh cupcake scale 256px — TÍNH 1 LẦN, dùng cho cả 5 bước</span>
+    <span class="kw">val</span> largeIcon = BitmapFactory.decodeResource(appContext.resources, R.drawable.cupcake)
+        ?.let { Bitmap.createScaledBitmap(it, LARGE_ICON_SIZE_PX, LARGE_ICON_SIZE_PX, <span class="kw">true</span>) }
+
+    standardSteps.forEachIndexed { index, step -&gt;
+        <span class="kw">val</span> builder = NotificationCompat.Builder(appContext, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setOngoing(<span class="kw">true</span>)
+            .setContentIntent(openApp)
+            .setContentTitle(step.title)
+            .setContentText(step.text)
+            <span class="com">// ── VIEW THU GỌN (collapsed) ──</span>
+            .setProgress(<span class="num-c">100</span>, step.progress, index == <span class="num-c">0</span>)
+            <span class="com">// ── VIEW MỞ RỘNG (expanded) ──</span>
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomBigContentView(
+                <span class="fn">buildLegacyOrderProgressView</span>(
+                    appContext, step.title, step.text, step.progress, step.trackerIcon
+                )
+            )
+        <span class="kw">if</span> (step.hasLargeIcon) builder.setLargeIcon(largeIcon)
+        step.actions.forEach { builder.addAction(<span class="num-c">0</span>, it, openApp) }
+
+        <span class="kw">val</span> notif = builder.build()
+        handler.postDelayed({ notificationManager.notify(NOTIFICATION_ID, notif) }, step.delay)
+    }
+}</code></pre>
+
+  <h3>6.4 · View THU GỌN — setProgress với indeterminate</h3>
+  <pre><code>.setProgress(<span class="num-c">100</span>, step.progress, index == <span class="num-c">0</span>)
+<span class="com">//            ↑max  ↑hiện tại    ↑indeterminate</span></code></pre>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Bước</th><th>index</th><th>Gọi hàm</th><th>User thấy</th></tr></thead>
+      <tbody>
+        <tr><td>INITIALIZING</td><td>0</td><td><code>setProgress(100, 0, true)</code></td><td>Thanh <strong>chạy vô định</strong></td></tr>
+        <tr><td>FOOD_PREPARATION</td><td>1</td><td><code>setProgress(100, 25, false)</code></td><td>Thanh đầy <strong>25%</strong></td></tr>
+        <tr><td>FOOD_ENROUTE</td><td>2</td><td><code>setProgress(100, 50, false)</code></td><td>Thanh đầy <strong>50%</strong></td></tr>
+        <tr><td>FOOD_ARRIVING</td><td>3</td><td><code>setProgress(100, 75, false)</code></td><td>Thanh đầy <strong>75%</strong></td></tr>
+        <tr><td>ORDER_COMPLETE</td><td>4</td><td><code>setProgress(100, 100, false)</code></td><td>Thanh đầy <strong>100%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout ok">
+    <span class="title">💡 index == 0 chính là cách "dịch" setProgressIndeterminate</span>
+    <p><code>setProgressIndeterminate(true)</code> của A16 ↔ <code>setProgress(100, 0, true)</code> của A15.
+    Ở bước 0 chưa biết tiến độ nên cho thanh chạy vô định.</p>
+  </div>
+
+  <h3>6.5 · View MỞ RỘNG — DecoratedCustomViewStyle</h3>
+  <pre><code>.setStyle(NotificationCompat.DecoratedCustomViewStyle())
+.setCustomBigContentView(buildLegacyOrderProgressView(...))</code></pre>
+  <p><code>DecoratedCustomViewStyle</code> = "hãy dùng layout của tôi làm phần thân, còn header/action/footer
+  thì hệ thống tự vẽ". Nhờ vậy notification vẫn giữ style chuẩn Android.</p>
+
+  <h3>6.6 · buildLegacyOrderProgressView — trái tim của fallback</h3>
+  <p>File: <span class="fileref">LegacyOrderProgressView.kt</span> — hàm này "giả lập" ProgressStyle bằng RemoteViews.</p>
+
+  <h4>Ba mảng id tương ứng 3 khái niệm</h4>
+  <pre><code><span class="kw">private const val</span> SEGMENT_SIZE = <span class="num-c">25</span>                                        <span class="com">// ⇔ Segment(25)</span>
+
+<span class="kw">private val</span> segmentIds = intArrayOf(R.id.order_segment_1 ... _4)   <span class="com">// ⇔ ProgressStyle.Segment</span>
+<span class="kw">private val</span> pointIds   = intArrayOf(R.id.order_point_1   ... _4)   <span class="com">// ⇔ ProgressStyle.Point</span>
+<span class="kw">private val</span> trackerIds = intArrayOf(R.id.order_tracker_1 ... _4)   <span class="com">// ⇔ setProgressTrackerIcon</span></code></pre>
+
+  <h4>Logic tô màu segment</h4>
+  <pre><code><span class="kw">for</span> (i <span class="kw">in</span> segmentIds.indices) {                                 <span class="com">// i = 0..3</span>
+    <span class="kw">val</span> filled = progress &gt;= (i + <span class="num-c">1</span>) * SEGMENT_SIZE             <span class="com">// progress &gt;= 25/50/75/100 ?</span>
+    views.setImageViewResource(
+        segmentIds[i],
+        <span class="kw">if</span> (filled) R.drawable.notif_segment_done <span class="kw">else</span> R.drawable.notif_segment_todo
+    )</code></pre>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>progress</th><th>seg 1 (≥25)</th><th>seg 2 (≥50)</th><th>seg 3 (≥75)</th><th>seg 4 (≥100)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>0</strong></td><td>⬜ todo</td><td>⬜ todo</td><td>⬜ todo</td><td>⬜ todo</td></tr>
+        <tr><td><strong>25</strong></td><td>🟩 done</td><td>⬜ todo</td><td>⬜ todo</td><td>⬜ todo</td></tr>
+        <tr><td><strong>50</strong></td><td>🟩 done</td><td>🟩 done</td><td>⬜ todo</td><td>⬜ todo</td></tr>
+        <tr><td><strong>75</strong></td><td>🟩 done</td><td>🟩 done</td><td>🟩 done</td><td>⬜ todo</td></tr>
+        <tr><td><strong>100</strong></td><td>🟩 done</td><td>🟩 done</td><td>🟩 done</td><td>🟩 done</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>Logic đặt tracker icon — cơ chế "hoán đổi"</h4>
+  <pre><code><span class="com">// Tracker nằm đúng trên point khớp progress hiện tại</span>
+<span class="kw">val</span> showTracker = trackerIcon != <span class="kw">null</span> &amp;&amp; progress == (i + <span class="num-c">1</span>) * SEGMENT_SIZE
+views.setViewVisibility(pointIds[i],   <span class="kw">if</span> (showTracker) View.GONE    <span class="kw">else</span> View.VISIBLE)
+views.setViewVisibility(trackerIds[i], <span class="kw">if</span> (showTracker) View.VISIBLE <span class="kw">else</span> View.GONE)
+<span class="kw">if</span> (showTracker) {
+    views.setImageViewResource(trackerIds[i], trackerIcon!!)
+}</code></pre>
+
+  <p>Mỗi vị trí có <strong>2 ImageView chồng nhau</strong>, chỉ 1 hiện:</p>
+  <pre><code>Vị trí i có:  [ order_point_i (12dp) ]  +  [ order_tracker_i (24dp, mặc định gone) ]
+
+Nếu progress == vị trí này:
+    point_i   → GONE      <span class="com">(ẩn chấm tròn)</span>
+    tracker_i → VISIBLE   <span class="com">(hiện icon 24dp — to hơn nên ẩn point đi cho vừa)</span>
+Ngược lại:
+    point_i   → VISIBLE
+    tracker_i → GONE</code></pre>
+
+  <h3>6.7 · Minh hoạ trực quan thanh tiến trình theo từng bước</h3>
+  <div class="bar-demo">
+    <div class="bar-row">
+      <div class="bar-label">t=0s · p=0</div>
+      <div class="seg-track">
+        <div class="seg"></div><div class="dot"></div><div class="seg"></div><div class="dot"></div>
+        <div class="seg"></div><div class="dot"></div><div class="seg"></div><div class="dot"></div>
+      </div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">t=7s · p=25</div>
+      <div class="seg-track">
+        <div class="seg done"></div><div class="dot"></div><div class="seg"></div><div class="dot"></div>
+        <div class="seg"></div><div class="dot"></div><div class="seg"></div><div class="dot"></div>
+      </div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">t=13s · p=50</div>
+      <div class="seg-track">
+        <div class="seg done"></div><div class="seg done"></div><div class="tracker">🛍</div>
+        <div class="seg"></div><div class="dot"></div><div class="seg"></div><div class="dot"></div>
+      </div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">t=18s · p=75</div>
+      <div class="seg-track">
+        <div class="seg done"></div><div class="seg done"></div><div class="seg done"></div>
+        <div class="tracker">🚚</div><div class="seg"></div><div class="dot"></div>
+      </div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">t=21s · p=100</div>
+      <div class="seg-track">
+        <div class="seg done"></div><div class="seg done"></div><div class="seg done"></div>
+        <div class="seg done"></div><div class="tracker">✅</div>
+      </div>
+    </div>
+    <div class="bar-note">🟩 khúc đã hoàn thành &nbsp;·&nbsp; ⬜ khúc chưa tới &nbsp;·&nbsp; 🟣 điểm mốc &nbsp;·&nbsp; 🛍🚚✅ tracker icon</div>
+  </div>
+</section>
+
+<section id="files">
+  <h2><span class="num">7</span> Danh sách file liên quan Live Updates</h2>
+
+  <h3>7.1 · Nhóm lõi — core logic</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>File</th><th>Chức năng</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>ui/home/notification/SnackbarNotificationManager.kt</code><br><span style="color:var(--red)">⭐ QUAN TRỌNG NHẤT</span></td>
+          <td>Toàn bộ kiến thức Live Update: <code>OrderState</code> enum 5 trạng thái, <code>ProgressStyle</code> (Point/Segment/tracker),
+              cờ <code>requestPromotedOngoing</code>, <code>start()</code> rẽ nhánh, <code>buildBaseNotification()</code>,
+              <code>buildBaseProgressStyle()</code>, <code>startLiveUpdate()</code>, <code>startStandardNotification()</code></td></tr>
+        <tr><td>2</td><td><code>ui/home/notification/LegacyOrderProgressView.kt</code><br><span style="color:var(--red)">⭐ FILE MỚI của branch</span></td>
+          <td>"Giả lập" ProgressStyle cho A15 bằng RemoteViews: tô 4 segment, đặt tracker icon, toggle visibility point/tracker</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.2 · Nhóm kích hoạt — trigger flow</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>File</th><th>Dòng</th><th>Chức năng</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td><code>ui/home/cart/CartViewModel.kt</code></td><td>~77</td><td><code>checkoutSnacks()</code> — entry point khi bấm Checkout</td></tr>
+        <tr><td>4</td><td><code>model/SnackbarManager.kt</code></td><td>~55</td><td><code>checkoutSnacks()</code> — gọi <code>SnackbarNotificationManager.start()</code></td></tr>
+        <tr><td>5</td><td><code>ui/home/cart/Cart.kt</code></td><td>~495</td><td><code>CheckoutBar()</code> — khởi tạo manager + <code>getSystemService(NOTIFICATION_SERVICE)</code></td></tr>
+        <tr><td>6</td><td><code>ui/home/cart/Cart.kt</code></td><td>~533</td><td><code>NotificationPermission()</code> — xin quyền POST_NOTIFICATIONS (Accompanist)</td></tr>
+        <tr><td>7</td><td><code>app/src/main/AndroidManifest.xml</code></td><td>20</td><td><code>&lt;uses-permission android:name="android.permission.POST_NOTIFICATIONS" /&gt;</code></td></tr>
+        <tr><td>8</td><td><code>ui/MainActivity.kt</code></td><td>~35</td><td>Activity đích của <code>PendingIntent</code> — bấm notification mở app</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.3 · Nhóm resources — UI notification</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>File</th><th>Chức năng</th></tr></thead>
+      <tbody>
+        <tr><td>9</td><td><code>res/layout/notification_order_progress.xml</code></td><td>Layout expanded view: title, text, hàng 4 segment + 4 point + 4 tracker (14 id khớp 100% code)</td></tr>
+        <tr><td>10</td><td><code>res/drawable/notif_segment_done.xml</code></td><td>Shape bo 3dp màu <code>@color/notif_segment_done</code> — khúc đã xong</td></tr>
+        <tr><td>11</td><td><code>res/drawable/notif_segment_todo.xml</code></td><td>Shape bo 3dp màu <code>@color/notif_segment_todo</code> — khúc chưa tới</td></tr>
+        <tr><td>12</td><td><code>res/drawable/notif_point.xml</code></td><td>Shape 12×12dp bo 3dp — điểm mốc (tương đương <code>ProgressStyle.Point</code>)</td></tr>
+        <tr><td>13</td><td><code>res/values/colors.xml</code></td><td><code>notif_segment_done #FF009688</code>, <code>notif_segment_todo #40808080</code>, <code>notif_point #FF9D75B1</code></td></tr>
+        <tr><td>14</td><td><code>res/drawable-v26/ic_notification.xml</code></td><td><strong>Small icon</strong> (<code>setSmallIcon</code>) — bắt buộc, icon trắng 1 màu</td></tr>
+        <tr><td>15</td><td><code>res/drawable/shopping_bag.xml</code>, <code>delivery_truck.xml</code>, <code>check_circle.xml</code></td><td>3 <strong>tracker icon</strong> của fallback</td></tr>
+        <tr><td>16</td><td><code>res/drawable-nodpi/cupcake.jpg</code></td><td><strong>Large icon</strong> (<code>setLargeIcon</code>) — scale 256px trong fallback</td></tr>
+        <tr><td>17</td><td><code>res/values/strings.xml</code></td><td>dòng 59-62 (text xin quyền notification), dòng 83 (<code>order_placed</code>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>7.4 · Nhóm build config</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>File</th><th>Chức năng</th></tr></thead>
+      <tbody>
+        <tr><td>18</td><td><code>gradle/libs.versions.toml</code></td><td><code>compileSdk = "36"</code> ← điều kiện compile ProgressStyle; <code>minSdk = "26"</code>; <code>targetSdk = "33"</code></td></tr>
+        <tr><td>19</td><td><code>app/build.gradle.kts</code></td><td>Kế thừa compileSdk 36; dependency <code>androidx.core.ktx</code> (cho NotificationCompat)</td></tr>
+        <tr><td>20</td><td><code>README.md</code></td><td>Link tài liệu ProgressStyle / Live Updates</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="title">📌 5 file do branch feature/legacy-segmented-notification thêm mới</span>
+    <p><code>LegacyOrderProgressView.kt</code> · <code>notification_order_progress.xml</code> ·
+    <code>notif_point.xml</code> · <code>notif_segment_done.xml</code> · <code>notif_segment_todo.xml</code></p>
+  </div>
+</section>
+
+<section id="lockscreen">
+  <h2><span class="num">8</span> Lock screen &amp; visibility</h2>
+
+  <h3>8.1 · Không có logic lock screen trong code</h3>
+  <p>Grep toàn bộ <code>app/src/main/</code> với mọi API liên quan lock screen:</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>API tìm kiếm</th><th>Kết quả</th></tr></thead>
+      <tbody>
+        <tr><td><code>setVisibility()</code></td><td class="ok">✅ Có (bạn đã thêm)</td></tr>
+        <tr><td><code>VISIBILITY_PUBLIC</code> / <code>SECRET</code> / <code>PRIVATE</code></td><td class="ok">✅ Có</td></tr>
+        <tr><td><code>KeyguardManager</code> / <code>isKeyguardLocked</code></td><td class="no">❌ Không có</td></tr>
+        <tr><td><code>setShowWhenLocked</code> / <code>showWhenLocked</code></td><td class="no">❌ Không có</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Chỉ tìm thấy 1 chỗ dính chữ "keyguard" nhưng <strong>không liên quan notification</strong>:</p>
+  <pre><code><span class="com">&lt;!-- res/xml/snack_order_widget_info.xml:26 --&gt;</span>
+android:widgetCategory=<span class="str">"home_screen|keyguard"</span>   <span class="com">← cấu hình Glance widget, không phải notification</span></code></pre>
+
+  <h3>8.2 · Vậy tại sao notification vẫn hiện trên lock screen?</h3>
+  <p><strong>Vì đó là việc của Android SystemUI, không phải của app.</strong></p>
+  <pre><code>SnackbarNotificationManager.start()
+     ↓
+NotificationManager.notify(1234, notif)
+     ↓
+┌─────────────────────────────────────────────┐
+│      SYSTEM (SystemUI) — KHÔNG PHẢI APP     │
+├─────────────────────────────────────────────┤
+│ 1. Đọc Notification.visibility              │
+│ 2. Đọc NotificationChannel.importance       │
+│ 3. Đọc Notification.setShortCriticalText()  │
+│ 4. Đọc cờ requestPromotedOngoing            │
+│ 5. Đọc CÀI ĐẶT NGƯỜI DÙNG:                  │
+│    Settings &gt; Notifications &gt; Lock screen   │
+│         ↓                                    │
+│  → Vẽ notification lên lock screen           │
+│  → Vẽ chip "Placing"/"Prepping" ở status bar │
+└─────────────────────────────────────────────┘</code></pre>
+
+  <h3>8.3 · Ba yếu tố trong code quyết định lock screen</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Yếu tố</th><th>Vai trò trên lock screen</th></tr></thead>
+      <tbody>
+        <tr><td><code>setOngoing(true)</code></td><td>Ongoing notification <strong>mặc định hiện trên lock screen</strong> (không bị ẩn như notif thường)</td></tr>
+        <tr><td><code>setShortCriticalText()</code></td><td>Chuỗi hiện trên <strong>chip ở status bar và lock screen</strong> khi được promote</td></tr>
+        <tr><td>Channel <code>IMPORTANCE_DEFAULT</code></td><td>Importance ≥ DEFAULT là <strong>điều kiện cần</strong> để hiện trên lock screen</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>8.4 · Giá trị mặc định của VISIBILITY</h3>
+  <pre><code><span class="kw">public static final int</span> VISIBILITY_PRIVATE  =  <span class="num-c">0</span>;   <span class="com">← MẶC ĐỊNH</span>
+<span class="kw">public static final int</span> VISIBILITY_PUBLIC   =  <span class="num-c">1</span>;
+<span class="kw">public static final int</span> VISIBILITY_SECRET   = -<span class="num-c">1</span>;</code></pre>
+
+  <p>Nếu <strong>không</strong> gọi <code>setVisibility()</code> → visibility = <code>VISIBILITY_PRIVATE</code> (0). Hệ quả:</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Cài đặt của người dùng</th><th>Kết quả hiển thị</th></tr></thead>
+      <tbody>
+        <tr><td>"Show all notification content"</td><td class="ok">✅ Hiện đầy đủ (kể cả progress bar)</td></tr>
+        <tr><td>"Hide sensitive content" <em>(mức an toàn mặc định)</em></td><td style="color:var(--yellow)">⚠ Chỉ hiện tiêu đề, <strong>nội dung và progress bị ẩn</strong></td></tr>
+        <tr><td>"Don't show notifications at all"</td><td class="no">❌ Không hiện gì</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout ok">
+    <span class="title">✅ Cách sửa — đã được áp dụng</span>
+    <p>Thêm vào <code>buildBaseNotification()</code> trong <code>SnackbarNotificationManager.kt</code>:</p>
+    <pre style="margin:10px 0 0"><code><span class="kw">val</span> notificationBuilder = Notification.Builder(appContext, CHANNEL_ID)
+    .setSmallIcon(R.drawable.ic_notification)
+    .setOngoing(<span class="kw">true</span>)
+    .setVisibility(Notification.VISIBILITY_PUBLIC)   <span class="com">// ← THÊM DÒNG NÀY</span>
+    .addExtras(promotedExtras)</code></pre>
+  </div>
+
+  <div class="callout warn">
+    <span class="title">⚠ Lưu ý bảo mật</span>
+    <p><code>VISIBILITY_PUBLIC</code> cho phép <strong>bất kỳ ai cầm máy</strong> đọc nội dung notification mà
+    không cần mở khoá. Với app đặt đồ ăn thì rủi ro thấp, nhưng với app ngân hàng/tin nhắn thì nên dùng:</p>
+    <pre style="margin:10px 0 0"><code><span class="com">// Cách an toàn hơn: hiện tiêu đề, ẩn nội dung nhạy cảm</span>
+.setVisibility(Notification.VISIBILITY_PRIVATE)
+.setPublicVersion(publicNotification)   <span class="com">// bản rút gọn cho lock screen</span></code></pre>
+  </div>
+
+  <h3>8.5 · ProgressStyle không có API riêng cho lock screen</h3>
+  <p>Liệt kê toàn bộ method của <code>Notification$ProgressStyle</code> trong android.jar API 36:</p>
+  <pre><code>setProgress, setProgressPoints, setProgressSegments, setProgressIndeterminate,
+setProgressTrackerIcon, setProgressStartIcon, setProgressEndIcon, ...</code></pre>
+  <p>➡ <strong>Không có</strong> method nào tên kiểu <code>setLockScreen...</code>. Nghĩa là: khi notification
+  được promote, SystemUI <strong>tự động</strong> render thanh ProgressStyle lên lock screen bằng giao diện
+  riêng của nó — app không điều khiển được chi tiết.</p>
+</section>
+
+<section id="issues">
+  <h2><span class="num">9</span> Các vấn đề phát hiện trong code</h2>
+
+  <h3>🔴 9.1 · Không cancel được chuỗi đang chạy</h3>
+  <pre><code>handler.postDelayed({ ... }, step.delay)   <span class="com">// ← không lưu token để cancel</span></code></pre>
+  <p><strong>Kịch bản lỗi:</strong> User bấm Checkout lúc <code>t=0</code> → bấm lần 2 lúc <code>t=3s</code>:</p>
+  <pre><code>Chuỗi 1:  0s    7s    13s   18s   21s
+          ├──────┼──────┼─────┼─────┤
+Chuỗi 2:        3s    10s   16s   21s   24s
+                 ├──────┼─────┼─────┼─────┤
+                         ↑
+              Notification nhảy qua lại giữa 2 timeline
+              (vì cùng ghi vào ID 1234)</code></pre>
+  <p><strong>Cách sửa:</strong></p>
+  <pre><code><span class="kw">private val</span> scheduledTasks = mutableListOf&lt;Runnable&gt;()
+
+<span class="kw">private fun</span> <span class="fn">startStandardNotification</span>() {
+    <span class="com">// Huỷ chuỗi cũ trước khi bắt đầu chuỗi mới</span>
+    scheduledTasks.forEach { handler.removeCallbacks(it) }
+    scheduledTasks.clear()
+
+    standardSteps.forEachIndexed { index, step -&gt;
+        <span class="com">// ...</span>
+        <span class="kw">val</span> task = Runnable { notificationManager.notify(NOTIFICATION_ID, notif) }
+        scheduledTasks += task
+        handler.postDelayed(task, step.delay)
+    }
+}</code></pre>
+
+  <h3>🟡 9.2 · Notification build sẵn — setWhen dùng giờ sai</h3>
+  <pre><code><span class="kw">for</span> (state <span class="kw">in</span> OrderState.entries) {
+    <span class="kw">val</span> notif = state.buildNotification().build()   <span class="com">// ← chạy tại t≈0, KHÔNG phải lúc fire</span></code></pre>
+  <p>Hệ quả với <code>setWhen</code>:</p>
+  <pre><code><span class="com">// FOOD_ENROUTE</span>
+.setWhen(System.currentTimeMillis().plus(<span class="num-c">11</span> * <span class="num-c">60</span> * <span class="num-c">1000</span> <span class="com">/* 10 min */</span>))
+<span class="com">//     ↑ lấy giờ lúc BUILD (t≈0), không phải lúc hiển thị (t=13s)</span></code></pre>
+  <p>➡ Đồng hồ đếm ngược trên notification sẽ lệch <strong>13 giây</strong> so với thực tế.</p>
+  <p><strong>Cách sửa:</strong> build bên trong closure</p>
+  <pre><code>Handler(Looper.getMainLooper()).postDelayed({
+    notificationManager.notify(NOTIFICATION_ID, state.buildNotification().build())
+}, state.delay)</code></pre>
+
+  <h3>🟡 9.3 · Comment sai đơn vị thời gian</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Code</th><th>Kết quả thực</th><th>Comment ghi</th></tr></thead>
+      <tbody>
+        <tr><td><code>11 * 60 * 1000</code></td><td>660,000 ms = <strong>11 phút</strong></td><td class="no">"10 min" ❌</td></tr>
+        <tr><td><code>11 * 60 * 500</code></td><td>330,000 ms = <strong>5.5 phút</strong></td><td class="no">"5 min" ❌</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <pre><code><span class="com">// Cách sửa cho đúng ý định:</span>
+.setWhen(System.currentTimeMillis().plus(<span class="num-c">10</span> * <span class="num-c">60</span> * <span class="num-c">1000</span>))   <span class="com">// 10 phút</span>
+.setWhen(System.currentTimeMillis().plus(<span class="num-c">5</span> * <span class="num-c">60</span> * <span class="num-c">1000</span>))    <span class="com">// 5 phút</span></code></pre>
+
+  <h3>🟡 9.4 · startLiveUpdate() không set contentIntent</h3>
+  <pre><code><span class="com">// Fallback (startStandardNotification) — CÓ</span>
+.setContentIntent(openApp)
+
+<span class="com">// startLiveUpdate() — KHÔNG CÓ</span></code></pre>
+  <p>➡ Trên Android 16, bấm vào notification <strong>không mở app</strong>. Trên Android 15 thì có.</p>
+
+  <h3>🟡 9.5 · Side-effect trong composition (Cart.kt)</h3>
+  <pre><code><span class="kw">private fun</span> <span class="fn">CheckoutBar</span>(...) {
+    <span class="kw">val</span> notificationManager =
+        LocalContext.current.applicationContext
+            .getSystemService(Context.NOTIFICATION_SERVICE) <span class="kw">as</span> NotificationManager
+    SnackbarNotificationManager.<span class="fn">initialize</span>(...)   <span class="com">// ← chạy MỖI lần recompose!</span></code></pre>
+  <p>Nên bọc trong <code>remember</code> hoặc <code>SideEffect</code>.</p>
+
+  <h3>🟡 9.6 · Typo &amp; dead code</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Vị trí</th><th>Vấn đề</th></tr></thead>
+      <tbody>
+        <tr><td><code>"You order is being placed"</code></td><td>Thiếu <code>r</code> → nên là "Yo<strong>u</strong>r order"</td></tr>
+        <tr><td><code>CartViewModel.checkoutSnacks()</code></td><td>Build chuỗi <code>orderString</code> nhưng <strong>không dùng</strong> → dead code, xoá được</td></tr>
+        <tr><td><code>JetsnackApp.kt</code> cuối file</td><td>Comment rác <code>/** kynv1 */</code></td></tr>
+        <tr><td><code>targetSdk = 33</code></td><td>Thấp hơn compileSdk 36 khá xa — có thể ảnh hưởng promote</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>📊 9.7 · Bảng so sánh toàn diện A16 vs A15</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Khái niệm</th><th>Android 16<br><code>startLiveUpdate</code></th><th>Android ≤15<br><code>startStandardNotification</code></th></tr></thead>
+      <tbody>
+        <tr><td><strong>Builder</strong></td><td><code>Notification.Builder</code></td><td><code>NotificationCompat.Builder</code></td></tr>
+        <tr><td><strong>Dữ liệu</strong></td><td><code>enum OrderState</code> (5 hằng)</td><td><code>listOf(StandardStep)</code> × 5</td></tr>
+        <tr><td><strong>Style</strong></td><td><code>Notification.ProgressStyle</code></td><td><code>NotificationCompat.DecoratedCustomViewStyle</code></td></tr>
+        <tr><td><strong>Tiến trình (collapsed)</strong></td><td>ProgressStyle tự vẽ</td><td><code>setProgress(100, x, indeterminate)</code></td></tr>
+        <tr><td><strong>Tiến trình (expanded)</strong></td><td>ProgressStyle tự vẽ</td><td><code>setCustomBigContentView(RemoteViews)</code></td></tr>
+        <tr><td><strong>Khúc (Segment)</strong></td><td><code>ProgressStyle.Segment(25)</code> × 4</td><td><code>order_segment_1..4</code> + 2 drawable</td></tr>
+        <tr><td><strong>Điểm mốc (Point)</strong></td><td><code>ProgressStyle.Point(pct).setColor()</code></td><td><code>order_point_1..4</code></td></tr>
+        <tr><td><strong>Icon chạy</strong></td><td><code>setProgressTrackerIcon()</code></td><td><code>order_tracker_1..4</code> + toggle GONE/VISIBLE</td></tr>
+        <tr><td><strong>Indeterminate</strong></td><td><code>setProgressIndeterminate(true)</code></td><td><code>setProgress(100, 0, true)</code></td></tr>
+        <tr><td><strong>Màu sắc</strong></td><td><code>Color(236,183,255)</code> / <code>Color(134,247,250)</code></td><td><code>@color/notif_point</code> / <code>notif_segment_done</code></td></tr>
+        <tr><td><strong>Chip status bar</strong></td><td class="ok">✅ <code>setShortCriticalText()</code></td><td class="no">❌ không có</td></tr>
+        <tr><td><strong>Xin promote</strong></td><td class="ok">✅ extras <code>requestPromotedOngoing</code></td><td class="no">❌ không có</td></tr>
+        <tr><td><strong>Log debug promote</strong></td><td class="ok">✅ 2 hàm</td><td class="no">❌ không có</td></tr>
+        <tr><td><strong>Large icon</strong></td><td><code>IconCompat</code> mỗi bước</td><td><code>Bitmap</code> scale 256px, tính 1 lần</td></tr>
+        <tr><td><strong>Click → mở app</strong></td><td class="no">⚠ không set</td><td class="ok">✅ <code>setContentIntent</code></td></tr>
+        <tr><td><strong>Yêu cầu API</strong></td><td><code>@RequiresApi(36)</code></td><td>Chạy từ API 26</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="title">🎯 Tóm tắt bằng 1 câu</span>
+    <p>Tiến trình chạy bằng <strong>5 lần <code>postDelayed</code> được đăng ký đồng thời</strong> vào
+    <code>MainLooper</code> với delay <code>0 / 7 / 13 / 18 / 21 giây</code>; mỗi lần fire sẽ ghi đè
+    <strong>cùng 1 notification id (1234)</strong>, khiến user thấy một notification duy nhất tự nhảy tiến độ
+    qua 4 nấc <code>indeterminate → 25% → 50% → 75% → 100%</code>.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="container">
+    <p><strong>Android Live Updates — Jetsnack Codelab Guide</strong></p>
+    <p style="margin-top:8px">
+      Sinh tự động từ quá trình phân tích source code &middot;
+      branch <code>feature/legacy-segmented-notification</code><br>
+      Copyright 2025 The Android Open Source Project &middot; Licensed under Apache 2.0
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
+
