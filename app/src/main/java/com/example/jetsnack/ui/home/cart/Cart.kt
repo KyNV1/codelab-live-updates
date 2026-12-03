@@ -100,6 +100,7 @@ import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import kotlin.math.roundToInt
 
+@RequiresApi(Build.VERSION_CODES.BAKLAVA)
 @Composable
 fun Cart(
     cartItemsFromWidget: String?,
@@ -242,6 +243,7 @@ private fun CartContent(
     }
 }
 
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 private fun SwipeDismissItemBackground(progress: Float) {
     Column(
